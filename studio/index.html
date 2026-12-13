@@ -154,6 +154,7 @@ canvas{position:fixed;inset:0;z-index:0}
 <div class="scrim" id="scrim"></div>
 <aside class="sheet" id="sheet"></aside>
 
+<script src="../rubric.js"></script>
 <script>
 /* ===== key ===== */
 const LS_KEY='ne_key';let apiKey=localStorage.getItem(LS_KEY)||'';
@@ -202,13 +203,13 @@ function draw(){
 draw();
 
 /* ===== live listening (Haiku extracts facets + reflection + follow-up) ===== */
-const MAP_TOOL={name:'map_idea',description:'Map what the founder is saying.',input_schema:{type:'object',properties:{
-  facets:{type:'array',description:'The 4–10 most important concepts/feelings/tensions in what they said (no filler words).',items:{type:'object',properties:{term:{type:'string'},weight:{type:'integer',description:'1–3, how central.'}},required:['term','weight']}},
+const MAP_SCHEMA={type:'object',additionalProperties:false,required:['facets','connections','reflection','next_prompt'],properties:{
+  facets:{type:'array',description:'The 4–10 most important concepts/feelings/tensions in what they said (no filler words).',items:{type:'object',additionalProperties:false,required:['term','weight'],properties:{term:{type:'string'},weight:{type:'integer',description:'1–3, how central.'}}}},
   connections:{type:'array',description:'Pairs of facet terms that relate, for drawing links.',items:{type:'array',items:{type:'string'}}},
   reflection:{type:'string',description:'One warm, perceptive sentence reflecting what they are REALLY getting at (second person, "you...").'},
   next_prompt:{type:'string',description:'ONE thing to deepen it: a sharp follow-up question, OR an evocative idea/association they had not considered. Short.'}
-},required:['facets','connections','reflection','next_prompt']}};
-const MAP_SYS=`You are a naming strategist sitting across from a founder as they describe what they're building. You are a perceptive LISTENER, not a form. As they talk, pull out the concepts, feelings, and tensions that actually matter (ignore filler), note which relate, reflect back what they're truly getting at in one warm second-person sentence, and offer ONE thing that deepens it — a sharp question or an idea they hadn't considered. Be specific to THEM. Return only via the map_idea tool.`;
+}};
+const MAP_SYS=`You are a naming strategist sitting across from a founder as they describe what they're building. You are a perceptive LISTENER, not a form. As they talk, pull out the concepts, feelings, and tensions that actually matter (ignore filler), note which relate, reflect back what they're truly getting at in one warm second-person sentence, and offer ONE thing that deepens it — a sharp question or an idea they hadn't considered. Be specific to THEM. Answer only with the JSON the schema asks for.`;
 
 const say=document.getElementById('say'),go=document.getElementById('go'),lead=document.getElementById('lead');
 let mapSeq=0,lastLen=0,deb;
@@ -226,14 +227,9 @@ async function listen(text){
   if(!apiKey)return;lastLen=text.length;const seq=++mapSeq;
   document.getElementById('listening').classList.add('on');
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
-      'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:'claude-haiku-4-5',max_tokens:1024,system:MAP_SYS,tools:[MAP_TOOL],tool_choice:{type:'tool',name:'map_idea'},
-        messages:[{role:'user',content:text}]})});
-    if(!res.ok)throw new Error('map '+res.status);
-    const data=await res.json();if(seq!==mapSeq)return; // stale
-    const tu=data.content.find(c=>c.type==='tool_use');if(!tu)return;
-    const m=tu.input;setMap(m.facets||[],m.connections||[]);
+    const m=await Rubric.askJSON({apiKey,model:'claude-haiku-5-5',system:MAP_SYS,schema:MAP_SCHEMA,user:text,effort:'low',maxTokens:4096});
+    if(seq!==mapSeq)return; // stale
+    setMap(m.facets||[],m.connections||[]);
     const rf=document.getElementById('reflect');if(m.reflection){rf.textContent=m.reflection;rf.classList.add('on');}
     const pq=document.getElementById('promptq');if(m.next_prompt){pq.innerHTML='<b>worth asking</b>'+esc(m.next_prompt);document.getElementById('prompt').classList.add('on');}
     go.disabled=facets.length<3;
@@ -241,16 +237,9 @@ async function listen(text){
   finally{if(seq===mapSeq)document.getElementById('listening').classList.remove('on');}
 }
 
-/* ===== naming (Opus, the engine) ===== */
-const NAME_SYS=`You are a master brand-naming strategist (Lexicon / Eat My Words / "How to Name Anything"). Metaphor-driven, never thesaurus-driven. You name through MANY LENSES; CHOOSE THE 4–6 THAT FIT THIS IDEA (not all), and give real candidates per lens with honest reasoning.
-LENSES: Hidden Construction (a category word hides in the name — Ace & Tate → "acetate"); Metaphor/Facet (a concrete object that IS the function — Stripe); Mythology/History (a myth/figure mapping the ambition — Nike; Bluetooth united Denmark); Linguistic Borrowing (a perfect word from another language — Tenue de Nîmes); Identity/Place (founder/geography — Cisco ← San Francisco); Contradiction (Liquid Death); Invented (coined from real morphemes — Figma ← figure); Evocative (familiar word, new context — Apple).
-RULES: avoid AI slop (no -ly/-ify/-able suffixes, no Category+Modifier like CloudSync, no thesaurus words like Apex/Zenith, no vacant corporate words). Phone test + a real 15-sec story each. Score /100 for THIS brand and name the real weakness. Match the stated feeling/tone. Return ONLY via present_names; 2–3 per lens.`;
-const NAME_TOOL={name:'present_names',description:'Names by lens.',input_schema:{type:'object',properties:{
-  read_back:{type:'string'},routing_rationale:{type:'string'},
-  lenses:{type:'array',items:{type:'object',properties:{lens:{type:'string'},why_this_lens:{type:'string'},
-    candidates:{type:'array',items:{type:'object',properties:{name:{type:'string'},mechanism:{type:'string'},story:{type:'string'},sound:{type:'string'},surface:{type:'string'},hidden:{type:'string'},score:{type:'integer'},risk:{type:'string'}},required:['name','mechanism','story','score','risk']}}},required:['lens','why_this_lens','candidates']}}
-},required:['read_back','routing_rationale','lenses']}};
-const LOADM=['gathering everything you said…','choosing the lenses that fit…','mining for hidden words…','checking the myths…','scoring honestly…'];
+/* ===== naming (Opus 5.5, judged by the Conviction Rubric in ../rubric.js) ===== */
+Rubric.injectCSS();
+const LOADM=['gathering everything you said…','choosing the lenses that fit…','mining for hidden words…','gating every name…','scoring against the rubric…'];
 let loadIv;
 go.onclick=name_it;
 async function name_it(){
@@ -262,13 +251,7 @@ async function name_it(){
   const load=document.getElementById('load');load.classList.add('on');let li=0;document.getElementById('loadt').textContent=LOADM[0];
   loadIv=setInterval(()=>{li=(li+1)%LOADM.length;document.getElementById('loadt').textContent=LOADM[li];},2300);
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
-      'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:'claude-opus-4-8',max_tokens:16000,system:NAME_SYS,tools:[NAME_TOOL],tool_choice:{type:'tool',name:'present_names'},thinking:{type:'disabled'},
-        messages:[{role:'user',content:'Name this. Be specific, surprising, and honest.\n\n'+text+facetLine}]})});
-    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error((e.error&&e.error.message)||('HTTP '+res.status));}
-    const data=await res.json();const tu=data.content.find(c=>c.type==='tool_use');if(!tu)throw new Error('No structured result.');
-    renderNames(tu.input);
+    renderNames(await Rubric.name({apiKey,model:'claude-opus-5-5',idea:text+facetLine}));
   }catch(err){clearInterval(loadIv);load.classList.remove('on');
     document.getElementById('island').classList.remove('hide');document.getElementById('exline').classList.remove('hide');
     let m=err.message||String(err);
@@ -279,20 +262,18 @@ async function name_it(){
 }
 function renderNames(d){
   clearInterval(loadIv);document.getElementById('load').classList.remove('on');
-  let html=`<div class="readback">${esc(d.read_back||'')}</div><div class="routing">${esc(d.routing_rationale||'')}</div>`;
-  (d.lenses||[]).forEach((L,li)=>{html+=`<div class="lensblock"><div class="lenshead"><span class="n">${esc(L.lens)}</span></div><div class="lenswhy">${esc(L.why_this_lens||'')}</div><div class="namegrid">`;
-    (L.candidates||[]).forEach((c,ci)=>{html+=`<div class="ncard" data-l="${li}" data-c="${ci}"><div class="nm">${esc(c.name)}</div><div class="mech">${esc(c.mechanism||'')}</div><div class="sc"><span>${esc(L.lens.split(/[ ·\/]/)[0])}</span><b>${c.score||'—'}/100</b></div></div>`;});
-    html+=`</div></div>`;});
-  html+=`<button class="again" id="again">← back to listening</button>`;
-  const wrap=document.getElementById('rwrap');wrap.innerHTML=html;wrap.parentElement.scrollTop=0;
+  const wrap=document.getElementById('rwrap');
+  wrap.innerHTML=Rubric.resultsHtml(d)+`<button class="again" id="again">← back to listening</button>`;
+  wrap.parentElement.scrollTop=0;
   document.getElementById('results').classList.add('on');
-  wrap.querySelectorAll('.ncard').forEach(el=>el.onclick=()=>openCard(d.lenses[+el.dataset.l],d.lenses[+el.dataset.l].candidates[+el.dataset.c]));
+  wrap.querySelectorAll('[data-l]').forEach(el=>el.onclick=()=>{const L=d.lenses[+el.dataset.l];openCard(L,L.candidates[+el.dataset.c]);});
   document.getElementById('again').onclick=()=>{document.getElementById('results').classList.remove('on');document.getElementById('island').classList.remove('hide');document.getElementById('exline').classList.remove('hide');};
 }
-function openCard(L,c){const tier=c.score>=85?'Exceptional':c.score>=70?'Strong':c.score>=55?'Workable':'Risky';
-  const layers=[['Sound',c.sound],['Surface',c.surface],['Hidden',c.hidden]].filter(x=>x[1]);
-  document.getElementById('sheet').innerHTML=`<button class="x" id="sx">✕</button><span class="lns">${esc(L.lens)}</span><h2>${esc(c.name)}</h2><div class="mech2">${esc(c.mechanism||'')}</div><div class="story2">${esc(c.story||'')}</div><div class="layers">${layers.map(l=>`<div class="ly"><span class="n">${l[0]}</span><span>${esc(l[1])}</span></div>`).join('')}</div><div class="scoreh"><div class="n">${c.score||'—'}<small>/100</small></div><div class="t" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)">${tier} · this lens</div></div>${c.risk?`<div class="risk2"><b>The risk</b>${esc(c.risk)}</div>`:''}`;
-  document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');document.getElementById('sx').onclick=closeCard;}
+function openCard(L,c){
+  const sh=document.getElementById('sheet');
+  sh.innerHTML=`<button class="x" id="sx">✕</button>`+Rubric.sheetHtml(L,c);
+  Rubric.wireSheet(sh);
+  sh.classList.add('on');document.getElementById('scrim').classList.add('on');document.getElementById('sx').onclick=closeCard;}
 function closeCard(){document.getElementById('sheet').classList.remove('on');document.getElementById('scrim').classList.remove('on');}
 document.getElementById('scrim').onclick=closeCard;
 function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}

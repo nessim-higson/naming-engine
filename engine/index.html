@@ -117,7 +117,7 @@ canvas{position:fixed;inset:0;z-index:0}
 <div class="bar">
   <div class="brand"><span class="mk"></span> Naming Engine <small>· live</small></div>
   <div class="tools">
-    <button class="tbtn" id="modelBtn">opus 4.8</button>
+    <button class="tbtn" id="modelBtn">opus 5.5</button>
     <button class="tbtn" id="keyBtn">key</button>
   </div>
 </div>
@@ -146,13 +146,14 @@ canvas{position:fixed;inset:0;z-index:0}
 <div class="scrim" id="scrim"></div>
 <aside class="sheet" id="sheet"></aside>
 
+<script src="../rubric.js"></script>
 <script>
 /* ============ config / key ============ */
 const LS_KEY='ne_key', LS_MODEL='ne_model';
-const MODELS=['claude-opus-4-8','claude-sonnet-4-6'];
-const MODEL_LBL={'claude-opus-4-8':'opus 4.8','claude-sonnet-4-6':'sonnet 4.6'};
+const MODELS=['claude-opus-5-5','claude-sonnet-5-5'];
+const MODEL_LBL={'claude-opus-5-5':'opus 5.5','claude-sonnet-5-5':'sonnet 5.5'};
 let apiKey=localStorage.getItem(LS_KEY)||'';
-let model=localStorage.getItem(LS_MODEL)||'claude-opus-4-8';
+let model=localStorage.getItem(LS_MODEL);if(!MODELS.includes(model))model=MODELS[0];
 document.getElementById('modelBtn').textContent=MODEL_LBL[model];
 
 const gate=document.getElementById('gate');
@@ -193,65 +194,18 @@ idea.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault(
 document.getElementById('ex').onclick=()=>{idea.value="a non-alcoholic aperitif for people who quit drinking but miss the ritual of a proper drink in the evening — about still feeling like you belong at the bar, premium and a little ceremonial";onType();idea.focus();};
 go.onclick=run;
 
-/* ============ the engine — live Claude call ============ */
-const SYSTEM=`You are a master brand-naming strategist — in the lineage of Lexicon Branding, Eat My Words, and the "How to Name Anything" method. Your craft is metaphor-driven, never thesaurus-driven. Great names plant a concrete image and compress a story.
-
-You name through MANY LENSES — distinct naming traditions. For a given idea, CHOOSE THE 4–6 LENSES THAT GENUINELY FIT IT (not all of them), and generate real candidates through each, with honest reasoning.
-
-THE LENSES:
-- Hidden Construction — a real word from the category hides inside the name (Ace & Tate → "acetate", the eyewear material; san franCISCO → Cisco).
-- Metaphor / Facet — a concrete object that IS the function (Stripe = the magnetic stripe on a card).
-- Mythology / History — a myth or historical figure whose story maps to the ambition (Nike = victory; Bluetooth = King Harald who united warring Denmark → unites devices).
-- Linguistic Borrowing — a word another language already has for the exact concept (Tenue ← "Tenue de Nîmes", the origin of denim).
-- Identity / Place — founder, geography, or heritage as provenance (Cisco ← San Francisco; Patagonia).
-- Contradiction — productive tension (Liquid Death; Impossible Foods).
-- Invented — a coined word grounded in recognizable morphemes (Figma ← "figure"; never random syllables).
-- Evocative — a familiar word transplanted into a surprising context (Apple; Oyster; Stripe).
-
-RULES:
-- Avoid AI slop: NO -ly/-ify/-able/-ora/-ix suffixes, NO Category+Modifier (CloudSync, DataGuard, SiteWatch), NO thesaurus words (Apex, Zenith, Summit, Catalyst, Pinnacle), NO vacant corporate words (Solutions, Labs, Platform, Hub), NO fake Latin/Greek mashups.
-- Every name must pass the phone test (say once, spell it) and carry a real 15-second origin story.
-- Be honest: score each name /100 for THIS brand, and name its real weakness.
-- Match the names to the user's stated feeling and tone.
-- Prefer real or recognizable words over invented ones; if invented, anchor in real morphemes.
-
-Return your answer ONLY by calling the present_names tool. Generate 2–3 candidates per lens.`;
-
-const TOOL={name:'present_names',description:'Present named candidates organized by naming lens.',input_schema:{type:'object',properties:{
-  read_back:{type:'string',description:'One sentence reflecting what the user is building, in your own words.'},
-  routing_rationale:{type:'string',description:'Why these particular lenses fit this brand (2-3 sentences).'},
-  lenses:{type:'array',items:{type:'object',properties:{
-    lens:{type:'string'},why_this_lens:{type:'string',description:'Why this lens fits this specific brand.'},
-    candidates:{type:'array',items:{type:'object',properties:{
-      name:{type:'string'},
-      mechanism:{type:'string',description:'The core idea in one line — the hidden word, the myth, the metaphor.'},
-      story:{type:'string',description:'15-second origin story.'},
-      sound:{type:'string',description:'How it sounds/feels aloud.'},
-      surface:{type:'string',description:'What it reads as at face value.'},
-      hidden:{type:'string',description:'The deeper/hidden layer, if any.'},
-      score:{type:'integer'},risk:{type:'string',description:'Honest weakness.'}
-    },required:['name','mechanism','story','score','risk']}}
-  },required:['lens','why_this_lens','candidates']}}
-},required:['read_back','routing_rationale','lenses']}};
-
-const LOADM=['reading your idea…','choosing the right lenses…','mining for hidden words…','checking the myths…','scoring the candidates…','almost there…'];
+/* ============ the engine — live call, judged by the Conviction Rubric (../rubric.js) ============ */
+Rubric.injectCSS();
+const LOADM=['reading your idea…','choosing the right lenses…','mining for hidden words…','checking the myths…','gating every name…','scoring against the rubric…','almost there…'];
 let loadIv;
 async function run(){
   if(!apiKey){openGate();return;}
   const text=idea.value.trim();if(text.length<12)return;
   document.getElementById('island').classList.add('hide');document.getElementById('exline').classList.add('hide');lead.classList.add('hide');
   const load=document.getElementById('load');load.classList.add('on');let li=0;document.getElementById('loadt').textContent=LOADM[0];
-  loadIv=setInterval(()=>{li=(li+1)%LOADM.length;document.getElementById('loadt').textContent=LOADM[li];},2400);
+  loadIv=setInterval(()=>{li=(li+1)%LOADM.length;document.getElementById('loadt').textContent=LOADM[li];},2600);
   try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
-      'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model,max_tokens:16000,system:SYSTEM,tools:[TOOL],tool_choice:{type:'tool',name:'present_names'},thinking:{type:'disabled'},
-        messages:[{role:'user',content:'Name this. Be specific, surprising, and honest.\n\n'+text}]})});
-    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error((e.error&&e.error.message)||('HTTP '+res.status));}
-    const data=await res.json();
-    const tu=data.content.find(c=>c.type==='tool_use');
-    if(!tu)throw new Error('No structured result returned.');
-    render(tu.input);
+    render(await Rubric.name({apiKey,model,idea:text}));
   }catch(err){
     clearInterval(loadIv);load.classList.remove('on');
     document.getElementById('island').classList.remove('hide');document.getElementById('exline').classList.remove('hide');
@@ -264,36 +218,22 @@ async function run(){
   }
 }
 
-/* ============ render real results ============ */
-let LAST={};
+/* ============ render ============ */
 function render(d){
   clearInterval(loadIv);document.getElementById('load').classList.remove('on');
-  resultsOn=true;LAST=d;
+  resultsOn=true;
   const wrap=document.getElementById('rwrap');
-  let html=`<div class="readback">${esc(d.read_back||'')}</div><div class="routing">${esc(d.routing_rationale||'')}</div>`;
-  (d.lenses||[]).forEach((L,li)=>{
-    html+=`<div class="lensblock"><div class="lenshead"><span class="n">${esc(L.lens)}</span></div><div class="lenswhy">${esc(L.why_this_lens||'')}</div><div class="namegrid">`;
-    (L.candidates||[]).forEach((c,ci)=>{
-      html+=`<div class="ncard" data-l="${li}" data-c="${ci}"><div class="nm">${esc(c.name)}</div><div class="mech">${esc(c.mechanism||'')}</div><div class="sc"><span>${esc(L.lens.split(/[ ·\/]/)[0])}</span><b>${c.score||'—'}/100</b></div></div>`;
-    });
-    html+=`</div></div>`;
-  });
-  html+=`<button class="again" id="again">← name something else</button>`;
-  wrap.innerHTML=html;wrap.parentElement.scrollTop=0;
+  wrap.innerHTML=Rubric.resultsHtml(d)+`<button class="again" id="again">← name something else</button>`;
+  wrap.parentElement.scrollTop=0;
   document.getElementById('results').classList.add('on');
-  wrap.querySelectorAll('.ncard').forEach(el=>el.onclick=()=>openCard(d.lenses[+el.dataset.l],d.lenses[+el.dataset.l].candidates[+el.dataset.c]));
+  wrap.querySelectorAll('[data-l]').forEach(el=>el.onclick=()=>{const L=d.lenses[+el.dataset.l];openCard(L,L.candidates[+el.dataset.c]);});
   document.getElementById('again').onclick=reset;
 }
 function openCard(L,c){
-  const tier=c.score>=85?'Exceptional':c.score>=70?'Strong':c.score>=55?'Workable':'Risky';
-  const layers=[['Sound',c.sound],['Surface',c.surface],['Hidden',c.hidden]].filter(x=>x[1]);
-  document.getElementById('sheet').innerHTML=`<button class="x" id="sx">✕</button>
-    <span class="lns">${esc(L.lens)}</span><h2>${esc(c.name)}</h2><div class="mech2">${esc(c.mechanism||'')}</div>
-    <div class="story">${esc(c.story||'')}</div>
-    <div class="layers">${layers.map(l=>`<div class="ly"><span class="n">${l[0]}</span><span>${esc(l[1])}</span></div>`).join('')}</div>
-    <div class="scoreh"><div class="n">${c.score||'—'}<small>/100</small></div><div class="t" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)">${tier} · this lens</div></div>
-    ${c.risk?`<div class="risk"><b>The risk</b>${esc(c.risk)}</div>`:''}`;
-  document.getElementById('sheet').classList.add('on');document.getElementById('scrim').classList.add('on');
+  const sh=document.getElementById('sheet');
+  sh.innerHTML=`<button class="x" id="sx">✕</button>`+Rubric.sheetHtml(L,c);
+  Rubric.wireSheet(sh);
+  sh.classList.add('on');document.getElementById('scrim').classList.add('on');
   document.getElementById('sx').onclick=closeCard;
 }
 function closeCard(){document.getElementById('sheet').classList.remove('on');document.getElementById('scrim').classList.remove('on');}

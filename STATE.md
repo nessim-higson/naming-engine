@@ -45,9 +45,24 @@ Each is a single self-contained `index.html`. Listed oldest → newest; **`mocku
 
 ---
 
+## The Conviction Rubric (`rubric.js`)
+
+The live tools (`studio/`, `engine/`) judge every name with the same rubric as the Library Names rounds (Nov 2026). It lives in one shared file, `rubric.js`, loaded by both pages.
+
+- **The model judges, the code adds up.** For each name the model rates eight criteria 1–5 and lists any gates it trips; `rubric.js` computes the score, so a number always means the same thing.
+- **Score** = Imagery, Memorability, Distinctiveness, Special wrongness (×3 each) + Suggestiveness, Resonance, Sound, Range (×2 each). Max 100.
+- **Tiers:** 85+ exceptional (ship tier) · 70–84 strong · 55–69 workable · under 55 cut.
+- **Gates G1–G9:** say-ability, collision, restrictive, curse of knowledge, forced, AI slop, bad second meaning, unownable/generic, tame. Each is mild, serious or **kill**; a killed name is struck through and never recommended.
+- **Results:** a verdict, the recommended five (highest-scoring names no gate kills), then the pull by lens. The verdict sheet shows the eight ratings, the gates and their notes.
+- **Domains:** a "Check domains" button on each sheet runs a first RDAP screen (.com, .app, .co, .io) through rdap.org. "free?" means no record answered. Trademarks and product searches are not automated yet.
+- **Models:** naming on Claude Opus 5.5 (engine can switch to Sonnet 5.5); Studio's live listening on Haiku 5.5. Both use structured JSON output (`output_config.format`), API version `2026-10-21`, and server-side refusal fallbacks.
+
+---
+
 ## Honest current state
 
-- **The intelligence is mocked.** Brief extraction is a keyword heuristic; name candidates come from a small per-feeling bank. The real version is a single LLM call that generates names from the *full* brief × the relevant lenses — and will be much stronger (and work on *any* idea, not just the bundled example).
+- **`studio/` and `engine/` are live** (bring your own Anthropic API key, kept in the browser) and scored with the rubric above. **The other prototypes are still mocked**: keyword-heuristic briefs and a small per-feeling name bank.
+- **The domain check is untested against the live RDAP service** from a real browser; if rdap.org refuses cross-origin requests, each row reads "no answer".
 - **Known rough edges:** on small screens, bloomed names can crowd the center brief label; the lens labels in Z are placed semi-randomly (could be deliberately composed); motion through Z is functional but not yet cinematic.
 - `mockup-zspace` leaves a `window.__z()` debug hook for inspecting camera state.
 
@@ -55,7 +70,7 @@ Each is a single self-contained `index.html`. Listed oldest → newest; **`mocku
 
 ## Next
 
-1. **Wire real intelligence** — live LLM extraction + name generation, so it works on a real idea you type. (Turns the demo into a tool.)
+1. **Finish the reality screen** — trademark (TMview, classes 9/41/42) and product-collision search for the recommended five, as in the library rounds.
 2. **Cinematic pass** — easing/motion-blur on the flythrough, a settle on arrival, deliberate lens composition, sound.
 3. **Polish mobile** — fix center-crowding, tune the depth rail.
 
