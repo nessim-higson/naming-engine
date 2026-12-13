@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Verdict list</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0..1,300..500&amp;family=Inter:wght@400;500;600&amp;family=Space+Mono&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#E8A24C}a:hover{color:#F4F1EA}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1320px; box-sizing: border-box; background: #080809; color: #F4F1EA; font-family: Inter, system-ui, sans-serif; padding: 40px 120px 80px">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 72px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#F4F1EA" stroke-width="1.5"></circle><circle cx="8" cy="8" r="3" fill="#E8A24C"></circle></svg>Naming Engine <span style="color: #8c887e; font-weight: 400; font-size: 12px">· live</span></div>
+<div style="display: flex; gap: 8px; font-family: 'Space Mono', monospace; font-size: 11px"><button style="background: none; border: 1px solid #ffffff2a; color: #F4F1EA; border-radius: 999px; padding: 9px 14px; font: inherit">opus 5.5</button><button style="background: none; border: 1px solid #ffffff2a; color: #F4F1EA; border-radius: 999px; padding: 9px 14px; font: inherit">key</button></div>
+</div>
+<div style="max-width: 1000px">
+<div style="font-family: Fraunces, Georgia, serif; font-weight: 330; font-size: 34px; line-height: 1.3; letter-spacing: -0.01em">A shelf you photograph that becomes a living library you can ask, quiet and crafted, a little magic.</div>
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 48px; margin-top: 36px; padding-bottom: 36px; border-bottom: 1px solid #ffffff1c">
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #F4F1EA">Two names reach 85, and only just: <b style="color: #E8A24C; font-weight: 600">Planchette</b> and Moondial. Planchette is the one to argue for: it draws, it answers, and it is literally a little plank.</p>
+<div style="display: flex; gap: 28px; font-family: 'Space Mono', monospace; font-size: 11px; color: #8c887e; text-transform: uppercase; letter-spacing: 0.08em">
+<div><div style="font-size: 30px; color: #F4F1EA; letter-spacing: 0">18</div>pulled</div>
+<div><div style="font-size: 30px; color: #e8826f; letter-spacing: 0">3</div>killed</div>
+<div><div style="font-size: 30px; color: #E8A24C; letter-spacing: 0">2</div>ship tier</div>
+</div>
+</div>
+<div style="font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #8c887e; margin: 44px 0 6px">The recommended five</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 40px 1fr 230px 150px 60px; align-items: center; gap: 20px; padding: 22px 0; border-top: 1px solid #ffffff1c">
+<span style="font-family: 'Space Mono', monospace; font-size: 12px; color: #8c887e">{{r.k}}</span>
+<div><div style="font-family: Fraunces, Georgia, serif; font-weight: 380; font-size: 40px; letter-spacing: -0.02em; line-height: 1.05">{{r.name}}</div><div style="font-size: 13.5px; color: #8c887e; margin-top: 6px">{{r.line}}</div></div>
+<div style="display: flex; gap: 6px; align-items: flex-end; height: 34px" aria-label="Eight ratings" role="img">
+<sc-for list="{{r.bars}}" as="b" hint-placeholder-count="8"><div style="{{b.style}}"></div></sc-for>
+</div>
+<div style="font-family: 'Space Mono', monospace; font-size: 10.5px; color: #8c887e; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.7">{{r.tier}}<br><span style="color: #c9a77a">{{r.gate}}</span></div>
+<div style="font-family: 'Space Mono', monospace; font-size: 26px; font-weight: 700; text-align: right; color: {{r.color}}">{{r.score}}</div>
+</div>
+</sc-for>
+<div style="display: flex; gap: 22px; margin-top: 10px; padding-top: 14px; border-top: 1px solid #ffffff1c; font-family: 'Space Mono', monospace; font-size: 10px; color: #8c887e; letter-spacing: 0.04em">
+<span>BARS · IMAGERY · MEMORABILITY · DISTINCTIVENESS · WRONGNESS <span style="color: #56524a">×3</span> · SUGGESTIVENESS · RESONANCE · SOUND · RANGE <span style="color: #56524a">×2</span></span>
+</div>
+<div style="font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #8c887e; margin: 56px 0 14px">Killed at the gate</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<sc-for list="{{dead}}" as="d" hint-placeholder-count="3">
+<div style="border: 1px solid #ffffff1c; border-radius: 14px; padding: 14px 18px; display: flex; gap: 14px; align-items: baseline">
+<span style="font-family: Fraunces, Georgia, serif; font-size: 24px; text-decoration: line-through; text-decoration-color: #e8826f; color: #8c887e">{{d.name}}</span>
+<span style="font-family: 'Space Mono', monospace; font-size: 10.5px; color: #e8826f">{{d.gate}}</span>
+<span style="font-size: 12.5px; color: #8c887e">{{d.why}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const W = [3,3,3,3,2,2,2,2];
+    const bar = (r, i) => ({ style: 'width: ' + (W[i] === 3 ? 22 : 16) + 'px; height: ' + (r * 6 + 4) + 'px; border-radius: 2px; background: ' + (r >= 5 ? '#E8A24C' : r >= 4 ? '#E8A24C99' : '#ffffff26') });
+    const mk = (k, name, line, rs, score, tier, gate) => ({ k, name, line, bars: rs.map(bar), score, tier, gate, color: score >= 85 ? '#E8A24C' : '#F4F1EA' });
+    return {
+      rows: [
+        mk('01', 'Planchette', 'Curious instrument · the pointer that glides to answer', [4,4,5,5,5,4,4,3], 86, 'Exceptional · ship', 'G7 mild · spooky'),
+        mk('02', 'Moondial', 'Curious instrument · a sundial read by moonlight', [5,5,4,4,3,5,4,4], 86, 'Exceptional · ship', 'no gates'),
+        mk('03', 'Quizzing Glass', 'Curious instrument · the dandy’s single lens', [4,4,5,5,4,4,4,3], 84, 'Strong', 'G7 mild · trivia'),
+        mk('04', 'Cat’s Whisker', 'Curious instrument · the crystal radio’s wire', [5,4,4,5,3,4,4,3], 82, 'Strong', 'G4 mild · needs the story'),
+        mk('05', 'Brazen Head', 'Mechanism · the brass head that answered', [5,4,4,5,4,3,4,3], 82, 'Strong', 'G2 serious · Dublin pub')
+      ],
+      dead: [
+        { name: 'Foxfire', gate: 'G2 KILL', why: 'a book publisher’s live mark' },
+        { name: 'Kodama', gate: 'G2 KILL', why: 'crowded in all three classes' },
+        { name: 'Gutter', gate: 'G7 KILL', why: 'gutter' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

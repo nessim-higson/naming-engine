@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naming engine: where the explorer could go</title>
+<meta name="claude:search" content="A design-direction page for a naming tool's word explorer, distilled from research into interfaces for exploring words, magnifying lenses and zoom, collecting into a bucket, and visual worlds for languages, folklore, classical names and literature. It opens with a working magic lens you drag over a field of words, then five directions with references from Awwwards, Are.na and Cosmos. A moodboard and research synthesis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#121314);--ink:light-dark(#141414,#ecebe6);--mute:light-dark(#6b6a66,#9a9993);--line:light-dark(#dcdad3,#2c2d2f);--acc:light-dark(#2b3cf0,#8d98ff);--panel:light-dark(#fff,#1b1c1e);--lens:light-dark(#141414,#ecebe6);--lensink:light-dark(#f7f6f2,#141414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);max-width:18ch}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:12px}
+h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+header{padding:40px 0 20px}
+header p{font-size:18px;color:var(--mute);margin-top:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start;padding-bottom:48px}
+#field{position:relative;height:440px;border-radius:14px;background:var(--panel);border:1px solid var(--line);overflow:hidden;cursor:none;touch-action:pan-y}
+.layer{position:absolute;inset:0}
+.layer span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-family:Fraunces,Georgia,serif}
+#base span{color:var(--mute);font-size:17px}
+#top{background:var(--lens);clip-path:circle(0 at 50% 50%);transition:clip-path .12s}
+#top span{color:var(--lensink);font-size:24px}
+#top span b{margin:0 .08em;color:var(--acc);font-weight:600;border-bottom:2px solid var(--acc)}
+#top span small{display:block;font:500 11px "Inter Tight",sans-serif;opacity:.65;text-align:center;margin-top:2px}
+.ring{position:absolute;width:240px;height:240px;border-radius:50%;border:2px solid var(--acc);transform:translate(-50%,-50%);pointer-events:none;left:50%;top:50%}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.tabs button{font:500 15px "Inter Tight",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute)}
+.verdict{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.verdict h2{font-size:26px}
+.verdict ol{margin:8px 0 0;padding-left:20px}
+.verdict li{margin-bottom:8px}
+nav.scroll{display:flex;gap:18px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap}
+nav.scroll a{color:var(--ink);text-decoration:none;font-weight:500}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:3}}
+section{padding:52px 0;border-bottom:1px solid var(--line)}
+.dir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.dir .big{font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.4;color:var(--ink)}
+ul.refs{list-style:none;margin:0;padding:0}
+ul.refs li{padding:10px 0;border-top:1px solid var(--line)}
+ul.refs li a{font-weight:600}
+.src{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;margin-left:6px;background:var(--acc);color:#fff;vertical-align:1px}
+.src.o{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:20px}
+.world{border-radius:12px;padding:18px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between}
+.world h3{font-size:20px}
+.world p{font-size:14px;margin:0}
+.world .w1{font-family:Fraunces,serif;font-size:30px}
+.lang{background:#e6efe9;color:#173a2a}
+.names{background:#fff;color:#141414;border:1px solid var(--line)}
+.names .w1 b{color:#2b3cf0;border-bottom:2px solid #2b3cf0;font-weight:600}
+.folk{background:#e9dfcd;color:#3a2a12}
+.classic{background:#0f1e3d;color:#e9e3cf}
+.classic .w1{letter-spacing:.04em}
+.lit{background:#f3e7e4;color:#4a1d16;font-style:italic}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.plan div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.plan b{display:block;margin-bottom:4px}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+footer{padding:36px 0 60px;font-size:14px;color:var(--mute)}
+@media(max-width:820px){.hero,.dir{grid-template-columns:minmax(0,1fr)}#field{height:360px}}
+@media(prefers-reduced-motion:reduce){#top{transition:none}}
+</style>
+</head>
+<body>
+<header class="w">
+  <h1>Make the five sources lenses you hold, not tabs you switch</h1>
+  <p>Four research agents looked at word maps, lenses and zoom, collecting, and visual worlds for each source. They kept arriving at the same thing: the source should be something you drag over the field, zoom should change what a word tells you, and the bucket should be something you play with. Try it below.</p>
+</header>
+
+<div class="w hero">
+  <div>
+    <div id="field" aria-label="Word field with a movable lens">
+      <div class="layer" id="base"></div>
+      <div class="layer" id="top"></div>
+      <div class="ring" id="ring"></div>
+    </div>
+    <div class="tabs" id="tabs" role="group" aria-label="Lens source"></div>
+    <div class="hint">Move the pointer (or tap) over the field. The lens rewrites what's underneath in its source. Words are examples from the library rounds.</div>
+  </div>
+  <aside class="verdict">
+    <h2>What I'd build next</h2>
+    <ol>
+      <li><b>One field, held still.</b> The lens stays in the centre and you pan the words under it, like tuning Radio Garden.</li>
+      <li><b>Sources as lenses.</b> Drag Folklore or Latin over the field; stack two to see where they meet.</li>
+      <li><b>Zoom changes the content.</b> Far shows themes, near shows words, close shows origin and why it fits.</li>
+      <li><b>Each source its own room.</b> Night sky for classical, type reveal for hidden names, illustrated map for folklore.</li>
+      <li><b>A bucket like sampler pads.</b> Words keep their source colour; drag two together to blend, hold to weight, shake to reroll.</li>
+    </ol>
+  </aside>
+</div>
+
+<div class="w"><nav class="scroll" aria-label="Sections">
+  <a href="#lenses">Lenses</a><a href="#zoom">Zoom</a><a href="#tune">Tune</a><a href="#bucket">Bucket</a><a href="#rooms">Rooms</a><a href="#next">Next</a>
+</nav></div>
+
+<main class="w" id="dirs"></main>
+
+<section class="w" id="rooms">
+  <h2>Each source gets its own room</h2>
+  <p>Switching source should feel like walking into another room of the same museum. These are the materials the references suggest.</p>
+  <div class="worlds">
+    <div class="world lang"><div class="w1">Tsundoku</div><div><h3>Other languages</h3><p>An inked family tree, with Jakub Marian-style maps showing the same idea across languages.</p></div></div>
+    <div class="world names"><div class="w1">Mar<b>Gina</b><b>Lia</b></div><div><h3>Hidden names</h3><p>The word parts at the seam and the names step forward. Nobody has shown this trick well yet.</p></div></div>
+    <div class="world folk"><div class="w1">Muninn</div><div><h3>Folklore</h3><p>An illustrated map, like English Heritage's Telling Tales, with creatures where they live.</p></div></div>
+    <div class="world classic"><div class="w1">MNEMOSYNE</div><div><h3>Greek, Roman, Latin</h3><p>A night sky. Related names join into constellations, after Nadieh Bremer's Figures in the Sky.</p></div></div>
+    <div class="world lit"><div class="w1">Drown my book</div><div><h3>Literature</h3><p>Phrases grown from their source text, after Stefanie Posavec's Writing Without Words.</p></div></div>
+  </div>
+</section>
+
+<section class="w" id="next">
+  <h2>How I'd test this</h2>
+  <p>One prototype rather than five comps: the Loupe concept rebuilt with these five ideas, so we can feel whether lenses beat tabs.</p>
+  <div class="plan">
+    <div><b>1 · Lens field</b>Centre lens, pannable field, two or more source lenses you can drag and stack.</div>
+    <div><b>2 · Semantic zoom</b>Three renderings per word, with a scale ruler at the edge and scroll as zoom.</div>
+    <div><b>3 · Two rooms</b>Build hidden names and the night sky fully; the other three stay plain for now.</div>
+    <div><b>4 · Sampler bucket</b>Source colours, mix dial, drag-to-blend, then "Name from these" into the rubric.</div>
+  </div>
+  <p class="note">About the sources: this session's network blocks awwwards.com, are.na and cosmos.so, so those references come from search results and were not opened. Awwwards gave the most; Are.na gave editorial pieces and a few saved blocks; Cosmos gave almost nothing specific to words or lenses. A hand browse of Are.na and Cosmos would still be worth doing.</p>
+</section>
+
+<footer class="w">Research by four agents, distilled. Full notes with 70+ references are kept with the session.</footer>
+
+<script>
+{
+const pos=[[14,18],[38,12],[64,16],[86,22],[22,42],[50,36],[78,44],[10,66],[36,62],[60,70],[86,68],[28,88],[52,90],[76,88]];
+const base=['book','shelf','reading','memory','asking','library','margin','spirit','story','answer','oracle','collection','voice','night'];
+const srcs={
+ lang:['Leabhar|Irish','Estante|Spanish','Dokusho|Japanese','Saudade|Portuguese','Kotodama|Japanese','Maktaba|Arabic','Shiori|Japanese','Grantha|Sanskrit','Lesen|German','Bunko|Japanese','Hiraeth|Welsh','Tsundoku|Japanese','Polka|Polish','Leeslamp|Dutch'],
+ names:['Ace*·Tate*|acetate','Mar·Gina*·Lia*|marginalia','Phil*·o·Sophy*|philosophy','Lexi*·con|lexicon','Nov·Ella*|novella','Ann*·Al*·s|annals','Stan*·za|stanza'],
+ folk:['Muninn|Norse','Mimir|Norse','Sortes|Rome and after','Sibyl|Greece and Rome','Tsukumogami|Japan','Brazen Head|Medieval Europe','Brownie|Scotland','Kobold|Germany','Domovoi|Slavic','Will-o’-the-wisp|Britain'],
+ classic:['Mnemosyne|memory','Clio|history','Calliope|epic','Hermes|messenger','Minerva|wisdom','Janus|two faces','Lumen|light','Liber|book','Codex|bound book','Lectio|a reading','Lares|house gods','Penates|the store'],
+ lit:['Pale Fire|Nabokov','Such Stuff|The Tempest','Drown My Book|The Tempest','Madeleine|Proust','Babel|Borges','Pleasure-Dome|Coleridge','No Frigate|Dickinson','Dukedom Large Enough|The Tempest']
+};
+const labels={lang:'Other languages',names:'Hidden names',folk:'Folklore',classic:'Greek, Roman, Latin',lit:'Literature'};
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=id=>document.getElementById(id);
+$('base').innerHTML=base.map((w,i)=>`<span style="left:${pos[i][0]}%;top:${pos[i][1]}%">${w}</span>`).join('');
+const word=t=>t.split('·').map(p=>p.endsWith('*')?`<b>${esc(p.slice(0,-1))}</b>`:esc(p)).join('');
+let cur='names';
+function draw(){
+  $('top').innerHTML=srcs[cur].map((s,i)=>{const [w,g]=s.split('|');return `<span style="left:${pos[i][0]}%;top:${pos[i][1]}%">${word(w)}<small>${esc(g)}</small></span>`}).join('');
+  $('tabs').innerHTML=Object.keys(labels).map(k=>`<button data-k="${k}" aria-pressed="${k===cur}">${labels[k]}</button>`).join('');
+}
+draw();
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;draw()}});
+const f=$('field'),ring=$('ring'),top=$('top');
+function move(x,y){top.style.clipPath=`circle(120px at ${x}px ${y}px)`;ring.style.left=x+'px';ring.style.top=y+'px'}
+function at(e){const r=f.getBoundingClientRect();move(e.clientX-r.left,e.clientY-r.top)}
+f.addEventListener('pointermove',at);f.addEventListener('pointerdown',at);
+const place=()=>move(f.clientWidth*.5,f.clientHeight*.38);
+place();const ro=new ResizeObserver(place);ro.observe(f);
+
+const dirs=[
+ {id:'lenses',t:'Sources are lenses you drag, not tabs',big:'Xerox PARC’s Magic Lenses (1993) are see-through panels that change whatever is under them, and can be stacked. Make each source one: drag Folklore over the field and the words beneath turn into folklore. Lay Latin on top and you see where they overlap.',body:'Pick a word through the lens and it goes to the bucket with its source attached. Cursor-lens sites on Awwwards show the feel: a circle that reveals another layer, with press-and-hold to go closer.',refs:[
+  ['Toolglass and Magic Lenses','https://www.billbuxton.com/tgml93.html','Bier, Stone, Buxton et al., Xerox PARC, 1993'],
+  ['Image zoom mouse trail, Telescope','https://www.awwwards.com/inspiration/image-zoom-mouse-trail-telescope','cursor lens','a'],
+  ['Eye cursor, click and hold to zoom','https://www.awwwards.com/inspiration/eye-cursor-click-and-hold-to-zoom','press-and-hold','a'],
+  ['Background revealing cursor','https://www.awwwards.com/inspiration/background-revealing-cursor','reveal another layer','a'],
+  ['OKZoom loupe','https://www.are.na/block/3878413','a portable loupe, saved on Are.na','r']]},
+ {id:'zoom',t:'Zoom changes what a word tells you',big:'In semantic zoom a thing is drawn differently at each scale, not just bigger. Far away you see themes, nearer you see the words, close up a word opens into its origin, meaning and how to say it.',body:'Make it one continuous move, like Powers of Ten, with a scale ruler at the edge so you always know how deep you are. An origin can open into a whole new field, Zoomquilt-style. Scroll is zoom on trackpads and phones.',refs:[
+  ['Pad and semantic zooming','https://www.cs.umd.edu/projects/hcil/jazz/learn/papers/siggraph-93-origpad.pdf','Perlin and Fox, 1993'],
+  ['Powers of Ten','https://en.wikipedia.org/wiki/Powers_of_Ten_(film)','Charles and Ray Eames, 1977'],
+  ['The Zoomquilt','https://zoomquilt.org/','Nikolaus Baumgarten, 2004'],
+  ['Semantic zoom in tldraw','https://www.are.na/block/33855319','saved on Are.na','r'],
+  ['Zooming User Interface channel','https://www.are.na/john-michael-boling/zooming-user-interface','John Michael Boling','r'],
+  ['Zoom out by scrolling, Valaire','https://www.awwwards.com/inspiration/zoom-out-effect-by-scrolling','type that zooms','a']]},
+ {id:'tune',t:'Tune the field, don’t hunt through it',big:'Radio Garden keeps a fixed crosshair in the middle and you spin the globe under it. A fixed lens with a field that pans beneath it is calmer than chasing words with the cursor.',body:'Let the layout mean something. You could set two poles yourself, say ancient against new, and the field re-sorts along them. Each word could show how warm it is to the brief, like Semantle. Every Noise at Once and Font Map show how much a meaningful layout carries.',refs:[
+  ['Radio Garden','https://radio.garden','Studio Puckey, 2016'],
+  ['Every Noise at Once','https://everynoise.com','Glenn McDonald'],
+  ['Embedding Projector','https://projector.tensorflow.org','Google, 2016'],
+  ['Semantle','https://semantle.com','David Turner, 2022'],
+  ['Word Map','https://www.awwwards.com/sites/word-map','Loducca, 2015','a'],
+  ['Language Explorer','https://www.awwwards.com/sites/language-explorer','Google Research','a']]},
+ {id:'bucket',t:'The bucket is an instrument',big:'Treat picks like pads on a sampler, not rows in a list. Each word keeps the colour of its source, and the bucket shows its own mix, so you can see you’ve gathered mostly folklore and a little Latin.',body:'Drag one word onto another to blend them, as in Infinite Craft. Hold a word to weight it, mute it to leave it out, shake the bucket to reroll. The engine can add a few picks of its own, clearly marked, like Spotify’s Enhance, and what you keep steers the next round. Cosmos shows one collection as both a grid to scan and a canvas to arrange.',refs:[
+  ['Are.na connections','https://help.are.na/docs/getting-started/connections','connect, not like','r'],
+  ['Cosmos','https://www.cosmos.so','clusters; grid and canvas','c'],
+  ['Infinite Craft','https://neal.fun/infinite-craft/','Neal Agarwal, 2024'],
+  ['Cooper Hewitt Pen','https://collection.cooperhewitt.org/pen','collect in the room, use it later'],
+  ['Drag interactions collection','https://www.awwwards.com/awwwards/collections/drag-interactions/','physics and drag','a'],
+  ['Add-to-basket micro-interactions','https://www.awwwards.com/inspiration/add-to-basket-micro-interactions-paper-land','the moment of keeping','a']]}
+];
+const tag={a:'Awwwards',r:'Are.na',c:'Cosmos'};
+$('dirs').innerHTML=dirs.map(d=>`<section id="${d.id}"><div class="dir"><div><h2>${d.t}</h2><p class="big">${d.big}</p><p>${d.body}</p></div><ul class="refs">${d.refs.map(r=>`<li><a href="${r[1]}">${r[0]}</a>${r[3]?`<span class="src">${tag[r[3]]}</span>`:''}<br><span class="hint">${r[2]}</span></li>`).join('')}</ul></div></section>`).join('');
+}
+</script>
+</body>
+</html>

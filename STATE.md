@@ -84,3 +84,7 @@ Any static server from the repo root, e.g.:
 python3 -m http.server 8080
 # then open http://localhost:8080/mockup-zspace/
 ```
+
+## Explorer explorations (Dec 2026)
+
+Research, comps and the six Figma concepts for the word explorer are saved in [`explorations/explorer/`](explorations/explorer/STATE.md). Start there.

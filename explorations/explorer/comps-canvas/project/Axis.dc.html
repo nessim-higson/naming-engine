@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gate and axis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0..1,300..500&amp;family=Inter:wght@400;500;600&amp;family=Space+Mono&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#E8A24C}a:hover{color:#F4F1EA}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 900px; box-sizing: border-box; background: #080809; color: #F4F1EA; font-family: Inter, system-ui, sans-serif; padding: 56px 120px 56px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+<div>
+<div style="font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #8c887e">The whole pull, on one line</div>
+<h1 style="margin: 12px 0 0; font-family: Fraunces, Georgia, serif; font-weight: 340; font-size: 52px; letter-spacing: -0.02em; line-height: 1.05">Two names cross the <em style="color: #E8A24C">ship line.</em></h1>
+</div>
+<p style="margin: 0; max-width: 380px; font-size: 14px; line-height: 1.6; color: #8c887e">Every name sits at its score. Names a gate killed drop below the line, struck through, whatever they scored. Sample data from the Library Names rounds.</p>
+</div>
+<div style="position: relative; height: 560px; margin-top: 56px">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+<div style="{{l.style}}"></div>
+<div style="{{l.labelStyle}}">{{l.label}}</div>
+</sc-for>
+<div style="position: absolute; left: 0; right: 0; top: 330px; height: 1px; background: #F4F1EA"></div>
+<sc-for list="{{ticks}}" as="t" hint-placeholder-count="9">
+<div style="{{t.style}}">{{t.n}}</div>
+</sc-for>
+<sc-for list="{{alive}}" as="n" hint-placeholder-count="12">
+<div style="{{n.style}}"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{n.dot}}; flex: none"></span><span style="font-family: Fraunces, Georgia, serif; font-size: {{n.size}}">{{n.name}}</span><span style="font-family: 'Space Mono', monospace; font-size: 10.5px; color: #8c887e">{{n.score}}</span></div>
+</sc-for>
+<div style="position: absolute; left: 0; top: 380px; font-family: 'Space Mono', monospace; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #e8826f">Killed at the gate</div>
+<sc-for list="{{dead}}" as="n" hint-placeholder-count="5">
+<div style="{{n.style}}"><span style="font-family: Fraunces, Georgia, serif; font-size: 19px; color: #8c887e; text-decoration: line-through; text-decoration-color: #e8826f">{{n.name}}</span><span style="font-family: 'Space Mono', monospace; font-size: 10px; color: #e8826f">{{n.gate}}</span></div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 28px; flex-wrap: wrap; padding-top: 18px; border-top: 1px solid #ffffff1c; font-family: 'Space Mono', monospace; font-size: 11px; color: #8c887e">
+<span style="display: flex; gap: 8px; align-items: center"><span style="width: 8px; height: 8px; border-radius: 50%; background: #E8A24C"></span>85+ exceptional</span>
+<span style="display: flex; gap: 8px; align-items: center"><span style="width: 8px; height: 8px; border-radius: 50%; background: #F4F1EA"></span>70–84 strong</span>
+<span style="display: flex; gap: 8px; align-items: center"><span style="width: 8px; height: 8px; border-radius: 50%; background: #56524a"></span>55–69 workable</span>
+<span>under 55 cut</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const W = 1200, LO = 50, HI = 90;
+    const x = s => Math.round((s - LO) / (HI - LO) * W);
+    const place = (list, base, step, up) => {
+      const lanes = [];
+      return list.sort((a, b) => a.s - b.s).map(n => {
+        const left = x(n.s), w = n.n.length * 11 + 60;
+        let lane = 0; while (lanes[lane] !== undefined && lanes[lane] > left - 6) lane++;
+        lanes[lane] = left + w;
+        return { ...n, left, top: up ? base - lane * step : base + lane * step };
+      });
+    };
+    const A = [['Planchette',86],['Moondial',86],['Quizzing Glass',84],['Cat’s Whisker',82],['Brazen Head',82],['Kodama',81],['Cairn',81],['Sortes',74],['Askew',74],['Shiori',70],['Spinel',66],['Spinery',65],['Colophon',60],['Commonplace',53]].map(([n, s]) => ({ n, s }));
+    const alive = place(A, 290, 40, true).map(p => ({ name: p.n, score: p.s,
+      dot: p.s >= 85 ? '#E8A24C' : p.s >= 70 ? '#F4F1EA' : '#56524a', size: p.s >= 85 ? '26px' : p.s >= 70 ? '21px' : '17px',
+      style: 'position: absolute; left: ' + (p.left - 3) + 'px; top: ' + p.top + 'px; display: flex; align-items: center; gap: 8px; white-space: nowrap' + (p.s < 55 ? '; opacity: 0.5' : '') }));
+    const D = [['Foxfire',83,'G2'],['Shelf Portrait',80,'G2'],['Moth',76,'G2'],['Lamplit',75,'G2'],['Afterword',74,'G2']].map(([n, s, g]) => ({ n, s, g }));
+    const dead = place(D, 420, 40, false).map(p => ({ name: p.n, gate: p.g + ' kill',
+      style: 'position: absolute; left: ' + p.left + 'px; top: ' + p.top + 'px; display: flex; align-items: baseline; gap: 8px; white-space: nowrap' }));
+    const lines = [[55,'workable'],[70,'strong'],[85,'ship']].map(([s, label]) => ({ label: s + ' ' + label,
+      style: 'position: absolute; left: ' + x(s) + 'px; top: 0; height: 330px; width: 1px; background: ' + (s === 85 ? '#E8A24C' : '#ffffff1c'),
+      labelStyle: 'position: absolute; left: ' + (x(s) + 8) + 'px; top: 0; font-family: \'Space Mono\', monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: ' + (s === 85 ? '#E8A24C' : '#8c887e') }));
+    const ticks = [50,55,60,65,70,75,80,85,90].map(n => ({ n, style: 'position: absolute; left: ' + (x(n) - 8) + 'px; top: 340px; font-family: \'Space Mono\', monospace; font-size: 10px; color: #56524a' }));
+    return { alive, dead, lines, ticks };
+  }
+}
+</script>
+</body>
+</html>

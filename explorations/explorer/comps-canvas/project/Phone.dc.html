@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0..1,300..500&amp;family=Inter:wght@400;500;600&amp;family=Space+Mono&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#E8A24C}a:hover{color:#F4F1EA}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #080809; color: #F4F1EA; font-family: Inter, system-ui, sans-serif">
+<div style="padding: 28px 22px; opacity: 0.35">
+<div style="font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #8c887e; margin-bottom: 8px">The recommended five</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; border-top: 1px solid #ffffff1c"><span style="font-family: Fraunces, Georgia, serif; font-size: 24px">{{r.n}}</span><span style="font-family: 'Space Mono', monospace; font-size: 13px; color: #E8A24C">{{r.s}}</span></div>
+</sc-for>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 640px; box-sizing: border-box; background: #121214; border-radius: 26px 26px 0 0; border-top: 1px solid #ffffff1c; padding: 12px 22px 28px">
+<div style="width: 38px; height: 4px; border-radius: 2px; background: #ffffff33; margin: 0 auto 18px"></div>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #E8A24C; border: 1px solid #E8A24C; border-radius: 999px; padding: 5px 10px">Curious instrument</span>
+<button aria-label="Close" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #ffffff1c; background: none; color: #F4F1EA; font-size: 15px">✕</button>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px">
+<div><div style="font-family: Fraunces, Georgia, serif; font-weight: 370; font-size: 42px; letter-spacing: -0.02em; line-height: 1">Planchette</div><div style="font-size: 12.5px; color: #8c887e; font-style: italic; margin-top: 6px">plan-SHET</div></div>
+<div style="text-align: right"><div style="font-family: 'Space Mono', monospace; font-size: 40px; font-weight: 700; line-height: 1; color: #E8A24C">86</div><div style="font-family: 'Space Mono', monospace; font-size: 9.5px; color: #8c887e; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px">ship tier</div></div>
+</div>
+<p style="margin: 16px 0 0; font-size: 14px; line-height: 1.55">The board that glides to letters to answer. It began as a drawing device; the word means small plank.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 10px; margin-top: 20px">
+<sc-for list="{{crit}}" as="c" hint-placeholder-count="8">
+<div><div style="display: flex; justify-content: space-between; font-size: 11.5px; color: #8c887e; margin-bottom: 5px"><span>{{c.l}}</span><span style="font-family: 'Space Mono', monospace; color: #F4F1EA">{{c.r}}</span></div>
+<div style="display: flex; gap: 3px"><sc-for list="{{c.cells}}" as="x" hint-placeholder-count="5"><div style="{{x.style}}"></div></sc-for></div></div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid #ffffff1c; font-size: 12.5px; line-height: 1.5"><span style="font-family: 'Space Mono', monospace; font-size: 10.5px; color: #E8A24C; flex: none; padding-top: 2px">G7 mild</span><span style="color: #8c887e"><b style="color: #F4F1EA; font-weight: 500">Bad second meaning.</b> Talking boards read as spooky to some.</span></div>
+<button style="margin-top: 18px; width: 100%; height: 48px; border-radius: 999px; border: 1px solid #ffffff2a; background: none; color: #F4F1EA; font-family: 'Space Mono', monospace; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase">Check domains</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const crit = [['Imagery',4],['Memorability',4],['Distinctive',5],['Wrongness',5],['Suggestive',5],['Resonance',4],['Sound',4],['Range',3]].map(([l, r]) => ({ l, r,
+      cells: [1,2,3,4,5].map(i => ({ style: 'flex: 1; height: 6px; border-radius: 2px; background: ' + (i <= r ? '#E8A24C' : '#ffffff14') })) }));
+    const rows = [['Planchette',86],['Moondial',86],['Quizzing Glass',84],['Cat’s Whisker',82],['Brazen Head',82]].map(([n, s]) => ({ n, s }));
+    return { crit, rows };
+  }
+}
+</script>
+</body>
+</html>
