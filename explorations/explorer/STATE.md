@@ -1,4 +1,4 @@
-# Explorer — saved state (13 Dec 2026)
+# Explorer — saved state (14 Dec 2026)
 
 Where the word-explorer work stands: what exists, where it lives, what was decided and what's next.
 
@@ -18,7 +18,7 @@ A lens zooms in and out: far shows themes, near shows words, close shows a word'
 
 | Piece | Where |
 |---|---|
-| **Figma file: "Naming Engine — Explorations"** (IAAH team) | https://www.figma.com/design/NPLQyPlpNmGhWPG82Pyl6s · pages **Exploration** (6 concepts) and **Inspiration** (empty, to fill with references) |
+| **Figma file: "Naming Engine — Explorations"** (IAAH team) | https://www.figma.com/design/NPLQyPlpNmGhWPG82Pyl6s · pages **Exploration** (one section, "Concepts", holding the 6 concept frames in two rows of three) and **Inspiration** (created, still empty) |
 | Snapshots of the 6 Figma concepts | `figma-snapshots/` |
 | Research: 4 agent reports, about 70 references | `research/` |
 | Directions page (research pulled together, with a working lens demo) | `directions/index.html` · published at https://claude.ai/artifact/92e6kfCHKDvX2cyPcgwJbs |
@@ -39,6 +39,15 @@ A lens zooms in and out: far shows themes, near shows words, close shows a word'
 - G8 = Unownable / generic.
 - Shared colours for the five sources: languages mint, hidden names lime, folklore ember, classical periwinkle, literature rose.
 - Type: Instrument Serif for words, Geist and Geist Mono for the interface.
+
+## Session log
+
+- Found the old Library Names rounds and the `naming-engine` repo.
+- Folded the Conviction Rubric into Studio and Engine (`rubric.js`) and pushed it to this branch. It is not merged to `main`, so GitHub Pages is unchanged.
+- Built canvas comps of the rubric results (A–D), then exploratory concepts E1 Loupe, E2 Orbit and E3 Cabinet.
+- Four research agents covered word maps, lenses and zoom, the bucket, and the five source worlds. Their findings became the directions page.
+- The user asked for designs that feel like the future of the web, so I built six high-fidelity concepts in Figma.
+- Left undone: the Inspiration page and the concept 06 knob fix. The Figma edit for the fix was declined at a permission prompt.
 
 ## Open items and next
 
